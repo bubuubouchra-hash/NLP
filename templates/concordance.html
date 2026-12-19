@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="text-4xl font-black text-center mb-12">Concordances & Contextes</h1>
+<form class="card mb-10 flex flex-wrap gap-4 items-end">
+  <label class="font-bold">Livre<br><select name="livre" class="border rounded-lg p-2 font-normal max-w-xs">{% for l in livres %}<option value="{{ loop.index0 }}" {% if loop.index0==i %}selected{% endif %}>{{ NOMS[l.theme] }} : {{ l.nom }}</option>{% endfor %}</select></label>
+  <label class="font-bold">Mot<br><input dir="rtl" name="mot" value="{{ mot }}" class="border rounded-lg p-2 font-normal"></label>
+  <label class="font-bold">Mot à comparer<br><input dir="rtl" name="mot2" value="{{ mot2 }}" class="border rounded-lg p-2 font-normal"></label>
+  <button class="px-8 py-2 bg-slate-900 text-white rounded-full font-bold">Analyser</button>
+</form>
+<div class="card mb-10"><h2 class="text-2xl font-bold mb-4">Concordance ({{ total }} occurrences)</h2>
+<table dir="rtl" class="w-full">{% for g,d in lignes %}<tr><td>{{ g }}</td><td class="font-black text-rose-600">{{ mot }}</td><td>{{ d }}</td></tr>{% else %}<tr><td>لا توجد نتائج</td></tr>{% endfor %}</table></div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-10 mb-10">
+  <div class="card"><h2 class="text-2xl font-bold mb-4">Mots similaires</h2><div class="flex flex-wrap gap-2">{% for w in similaires %}<span class="chip">{{ w }}</span>{% else %}Aucun mot similaire.{% endfor %}</div></div>
+  <div class="card"><h2 class="text-2xl font-bold mb-4">Contextes communs</h2><div class="flex flex-wrap gap-2">{% for g,d in communs %}<span class="chip"><bdi>{{ g }} _ {{ d }}</bdi></span>{% else %}Aucun contexte commun.{% endfor %}</div></div>
+</div>
+<div class="card"><img src="/static/plots/dispersion.png?v={{ v }}" alt="Graphique de dispersion" class="w-full"></div>
+{% endblock %}

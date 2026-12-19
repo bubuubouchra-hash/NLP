@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Classification{% endblock %}
+
+{% block content %}
+<h1 class="text-4xl font-black text-center mb-4">Classification des livres</h1>
+<p class="text-center text-slate-500 mb-12">
+  Comparaison de quatre représentations textuelles et de cinq algorithmes de classification.
+</p>
+
+<div class="space-y-10">
+{% for methode, themes_groupe in groupes.items() %}
+{% set r = representations[methode] %}
+{% set best = meilleurs[methode] %}
+
+<div class="card {{ themes_groupe[0] }}">
+  <h2 class="text-2xl font-bold mb-2">{{ methode }}</h2>
+  <div class="flex flex-wrap items-center gap-2 mb-6">
+    <span class="chip"><b>{{ NOMS[themes_groupe[0]] }}</b></span>
+    <span class="text-slate-400 font-bold">VS</span>
+    <span class="chip"><b>{{ NOMS[themes_groupe[1]] }}</b></span>
+  </div>
+
+  <!-- Informations du groupe -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    {% for label, v in [('Livres d’entraînement', r.train), ('Livres de test', r.test), ('Dimensions', r.dimensions)] %}
+    <div class="p-4 rounded-xl bg-slate-50 text-center">
+      <div class="text-2xl font-black">{{ v }}</div>
+      <div class="text-xs font-bold uppercase text-slate-400">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Résultats -->
+  <h3 class="font-bold mt-6 mb-2">Comparaison des classifieurs</h3>
+  <div class="overflow-x-auto">
+    <table class="w-full text-center">
+      <thead class="text-xs uppercase text-slate-400 bg-slate-50">
+        <tr>
+          <th class="p-3 text-left">Classifieur</th>
+          <th class="p-3">Accuracy</th>
+          <th class="p-3">Precision</th>
+          <th class="p-3">Recall</th>
+          <th class="p-3">F1-score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for modele, scores in resultats[methode].items() %}
+        <tr class="border-b border-slate-100 {% if modele == best %}bg-emerald-50 font-bold{% endif %}">
+          <td class="p-3 text-left">
+            {{ modele }}
+            {% if modele == best %}
+            <span class="ml-2 px-2 py-1 rounded-full bg-emerald-600 text-white text-xs">Meilleur</span>
+            {% endif %}
+          </td>
+          {% for v in [scores.accuracy, scores.precision, scores.recall, scores.f1] %}
+          <td class="p-3">{{ "%.3f"|format(v) }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-4 p-4 rounded-xl bg-emerald-50 text-emerald-800">
+    <b>Meilleur classifieur :</b> {{ best }}<br>
+    <b>F1-score :</b> {{ "%.3f"|format(resultats[methode][best].f1) }}
+  </div>
+
+  <!-- Matrices de confusion -->
+  <h3 class="font-bold mt-8 mb-1">Matrices de confusion</h3>
+  <p class="text-sm text-slate-400 mb-3">Lignes : classes réelles. Colonnes : classes prédites.</p>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for modele, matrice in matrices[methode].items() %}
+    <div class="p-4 rounded-xl bg-slate-50 overflow-x-auto">
+      <h4 class="font-bold text-center mb-3">{{ modele }}</h4>
+      <table class="w-full text-center text-sm border-separate border-spacing-1">
+        <tr>
+          <th></th>
+          {% for t in themes_groupe %}
+          <th class="text-slate-500">{{ NOMS[t] }}</th>
+          {% endfor %}
+        </tr>
+        {% for t in themes_groupe %}
+        {% set i = loop.index0 %}
+        <tr>
+          <th class="text-slate-500">{{ NOMS[t] }}</th>
+          {% for n in matrice[i] %}
+          <td class="p-3 rounded-lg text-lg font-black {% if loop.index0 == i %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">{{ n }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Prédictions -->
+  <h3 class="font-bold mt-8 mb-3">Prédictions des livres de test</h3>
+  <div class="space-y-2">
+    {% for modele, liste in predictions[methode].items() %}
+    <details class="rounded-xl bg-slate-50 p-3">
+      <summary class="cursor-pointer font-bold">{{ modele }} : afficher les prédictions</summary>
+      <div class="overflow-x-auto mt-3">
+        <table class="w-full text-sm">
+          <thead class="text-xs uppercase text-slate-400">
+            <tr>
+              <th class="p-2 text-left">Vrai titre du livre</th>
+              <th class="p-2 text-left">Thème réel</th>
+              <th class="p-2 text-left">Thème prédit</th>
+              <th class="p-2 text-left">Résultat</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in liste %}
+            <tr class="border-t border-slate-200">
+              <td class="p-2"><bdi>{{ p.nom }}</bdi></td>
+              <td class="p-2">{{ p.reel }}</td>
+              <td class="p-2">{{ p.prediction }}</td>
+              <td class="p-2">
+                <span class="px-2 py-1 rounded-full text-xs font-bold {% if p.correct %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                  {{ 'Correct' if p.correct else 'Incorrect' }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

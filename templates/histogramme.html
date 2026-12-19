@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="text-4xl font-black text-center mb-12">Histogrammes et Nuages de mots</h1>
+<div class="space-y-10">{% for img in images %}<div class="card"><img src="/static/plots/{{ img }}?v={{ v }}" alt="{{ img }}" class="w-full"></div>{% endfor %}</div>
+{% endblock %}

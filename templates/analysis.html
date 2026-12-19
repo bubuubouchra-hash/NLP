@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="text-4xl font-black text-center mb-12">Résultats de l’Analyse Textuelle</h1>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+{% for t,s in stats.items() %}
+<div class="card {{ t }}">
+  <h2 class="text-2xl font-bold mb-4">Corpus {{ NOMS[t] }}</h2>
+  <div class="grid grid-cols-2 gap-4 mb-6">
+    {% for label,v in [('Livres',s.livres),('Mots avant',s.avant),('Mots après',s.apres),('Vocabulaire',s.vocab)] %}
+    <div class="p-4 rounded-xl bg-slate-50 text-center"><div class="text-2xl font-black">{{ v }}</div><div class="text-xs font-bold uppercase text-slate-400">{{ label }}</div></div>
+    {% endfor %}
+  </div>
+  {% for titre,ex in [('Exemple avant nettoyage',s.ex_avant),('Exemple après nettoyage',s.ex_apres)] %}
+  <h3 class="font-bold mt-4">{{ titre }}</h3><p dir="rtl" class="text-slate-500 bg-slate-50 p-3 rounded-lg">{{ ex }}</p>
+  {% endfor %}
+  <h3 class="font-bold mt-6 mb-2">Top mots</h3>
+  <div class="flex flex-wrap gap-2">{% for w,c in s.top %}<span class="chip">{{ w }} <b>{{ c }}</b></span>{% endfor %}</div>
+  <h3 class="font-bold mt-6 mb-2">Top bigrammes</h3>
+  <ul class="space-y-1">{% for (a,b),c in s.bigrammes %}<li><bdi>{{ a }} {{ b }}</bdi> : <b>{{ c }}</b></li>{% endfor %}</ul>
+  <h3 class="font-bold mt-6 mb-2">Mots apparaissant une seule fois (hapax)</h3>
+  <div class="flex flex-wrap gap-2">{% for w in s.hapax %}<span class="chip">{{ w }}</span>{% endfor %}</div>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

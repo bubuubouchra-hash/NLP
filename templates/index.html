@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- SECTION PRINCIPALE -->
+<div class="relative overflow-hidden rounded-3xl shadow-2xl mb-12
+            bg-slate-900 text-white min-h-[500px]
+            flex items-center justify-center px-6 py-12
+            bg-cover bg-center bg-no-repeat"
+     style="background-image: url('{{ url_for('static', filename='plots/bibb.jpg') }}');">
+
+    <div class="absolute inset-0 bg-black/50"></div>
+
+    <div class="relative z-10 text-center max-w-4xl space-y-6">
+
+        <div class="inline-flex items-center gap-2 px-4 py-1.5
+                    rounded-full bg-white/10 border border-white/20
+                    text-sm font-medium text-cyan-300">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            PROJET NLP • 2027
+        </div>
+
+        <h1 class="text-5xl md:text-7xl font-black tracking-tight">
+            <span class="text-transparent bg-clip-text
+                         bg-gradient-to-r from-rose-400 via-white to-cyan-400">
+                Classification de Livres
+            </span>
+        </h1>
+
+        <p class="text-xl text-white font-light max-w-2xl mx-auto">
+            Analyse de livres arabes : prétraitement, vocabulaire,
+            contextes, comptage de mots, TF-IDF, Word2Vec,FastText+TF-IDF
+            SVM, arbre de décision, forêt aléatoire, KNN
+            et régression logistique.
+        </p>
+
+        <div class="pt-8 flex justify-center gap-4 flex-wrap">
+
+            {% for icone, titre, valeur in [
+                ('🎓', 'Université', 'USTHB Houari-Boumédiène'),
+                ('💻', 'Spécialité', 'Calcul Haute Performance')
+            ] %}
+
+            <div class="glass-panel px-6 py-3 rounded-xl
+                        flex items-center gap-3 text-slate-800">
+                <span class="text-2xl">{{ icone }}</span>
+                <div class="text-left">
+                    <div class="text-xs font-bold uppercase text-slate-500">
+                        {{ titre }}
+                    </div>
+                    <div class="font-bold">{{ valeur }}</div>
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+
+
+<!-- MEMBRES DU PROJET -->
+<div class="glass-panel rounded-2xl p-6 flex flex-wrap
+            justify-around items-center gap-6 mb-16">
+
+    <div class="text-slate-400 font-bold uppercase tracking-widest text-sm">
+        Réalisé par
+    </div>
+
+    {% for ini, nom in [
+        ('OW', 'Ouallal Wissem'),
+        ('YI', 'Yahiaoui Imene'),
+        ('MB', 'Melloul Bouchra')
+    ] %}
+
+    <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-slate-300
+                    flex items-center justify-center font-bold">
+            {{ ini }}
+        </div>
+        <span class="font-semibold">{{ nom }}</span>
+    </div>
+
+    {% endfor %}
+</div>
+
+
+<!-- INITIALISATION -->
+<div class="text-center mb-10">
+
+    <h2 class="text-3xl font-bold text-slate-800">
+        Initialisation de l'Analyse
+    </h2>
+
+    <p class="text-slate-500 mt-2">
+        Chargez vos livres (.epub ou .txt) pour commencer le traitement.
+    </p>
+
+    {% if erreurs %}
+    <p class="text-rose-600 font-bold mt-2">
+        {{ erreurs }} fichier(s) illisible(s), non chargé(s).
+    </p>
+    {% endif %}
+
+</div>
+
+
+<!-- LES 6 CORPUS -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+
+    {% set corpus = [
+        ('psychologie', 'Psychologie', 'علم النفس', '🧠', 'rose'),
+        ('economie', 'Économie', 'اقتصاد', '📈', 'sky'),
+        ('science', 'Science', 'العلوم', '🔬', 'emerald'),
+        ('politique', 'Politique', 'السياسة', '🏛️', 'violet'),
+        ('histoire', 'Histoire', 'التاريخ', '📜', 'amber'),
+        ('travel_literature', 'Littérature de voyage', 'أدب الرحلات', '🌍', 'cyan')
+    ] %}
+
+    {% for t, nom, arabe, icone, couleur in corpus %}
+
+    <div class="card text-center p-6 rounded-2xl shadow-lg
+                hover:shadow-2xl transition duration-300">
+
+        <div class="text-4xl mb-3">
+            {{ icone }}
+        </div>
+
+        <h2 class="text-2xl font-bold">
+            Corpus {{ nom }}
+        </h2>
+
+        <p class="text-lg mb-6 text-{{ couleur }}-600">
+            {{ arabe }}
+        </p>
+
+        <form action="/upload/{{ t }}" method="POST"
+              enctype="multipart/form-data">
+
+            <label class="cursor-pointer block">
+
+                <div class="border-2 border-dashed
+                            border-{{ couleur }}-300
+                            bg-{{ couleur }}-50
+                            rounded-xl py-5 px-3
+                            hover:bg-{{ couleur }}-100
+                            transition">
+
+                    <div class="font-bold text-slate-700">
+                        Choisir le dossier
+                    </div>
+
+                    <div class="text-sm text-slate-500 mt-2">
+                        {{ nb.get(t, 0) }} livres prêts
+                    </div>
+
+                    <div class="text-xs text-slate-400 mt-2">
+                        Formats : EPUB et TXT
+                    </div>
+
+                </div>
+
+                <input type="file"
+                       name="files"
+                       webkitdirectory
+                       directory
+                       multiple
+                       class="hidden"
+                       onchange="this.form.submit()">
+
+            </label>
+
+        </form>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- BOUTONS -->
+<div class="flex flex-col items-center gap-4 mb-10">
+
+    <a href="/analyze"
+       class="px-10 py-4 bg-slate-900 text-white
+              rounded-full font-bold text-lg
+              hover:bg-slate-700 transition shadow-lg">
+        Lancer l'Analyse Comparative
+    </a>
+
+    <form action="/vider" method="POST">
+        <button class="text-slate-500 underline text-sm hover:text-rose-600">
+            Vider les corpus
+        </button>
+    </form>
+
+</div>
+
+{% endblock %}
+```
