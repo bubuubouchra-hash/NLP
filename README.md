@@ -1,19 +1,25 @@
 ## Install
 
+This project needs Python 3.12 (gensim does not install on Python 3.13 or 3.14).
+
+    python -m venv .venv
+    source .venv/bin/activate        # Windows: .venv\Scripts\activate
     pip install -r requirements.txt
     python -c "import nltk; nltk.download('stopwords')"
 
-## Run, in this order
+If your default Python is not 3.12, use `uv` to get it:
 
-    IF books not already downloaded :
-    python download_epubs.py history 30        # repeat for each theme (si c'est pas encore fait)
-    IF txt files not already extracted :
-    python preparer_epubs.py                    # data/raw -> data/extracted
-    
-    python app.py                           
-## Files
+    pip install uv
+    uv venv --python 3.12
+    source .venv/bin/activate
+    uv pip install -r requirements.txt
+    python -c "import nltk; nltk.download('stopwords')"
 
-| File | Role |
-|---|---|
-| download_epubs.py | download epubs + metadata.csv (title, author, words) |
-| preparer_epubs.py | epub -> txt |
+## Run
+
+The extracted texts of all the books are already in the repository (`uploads/`), so you can run the app directly:
+
+    source .venv/bin/activate        # Windows: .venv\Scripts\activate
+    python app.py
+
+Then open http://127.0.0.1:5000 in your browser.
