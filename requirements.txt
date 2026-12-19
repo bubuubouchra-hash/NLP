@@ -1,0 +1,11 @@
+flask
+numpy
+scikit-learn
+gensim
+nltk
+matplotlib
+wordcloud
+pillow
+beautifulsoup4
+arabic-reshaper
+python-bidi
